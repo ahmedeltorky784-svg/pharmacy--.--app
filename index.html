@@ -363,5 +363,338 @@
     }
 
   </script>
+
+<!-- ELTORKY ADMIN PANEL (PASSWORD: Eltorky) -->
+<style>
+  #eltorkyAdminBtn {
+    position: fixed;
+    left: 14px;
+    bottom: 88px;
+    z-index: 9998;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #334155;
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+  }
+  #eltorkyModalBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  #eltorkyModal {
+    background: #fff;
+    color: #0f172a;
+    width: 100%;
+    max-width: 460px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+  .ea-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .ea-row label { font-size: 12px; font-weight: 700; color: #334155; }
+  .ea-row input, .ea-row select {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    width: 100%;
+  }
+  .ea-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ea-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ea-primary { background: #be185d; color: #fff; }
+  .ea-dark { background: #0f172a; color: #fff; }
+  .ea-light { background: #f1f5f9; color: #0f172a; }
+  .ea-danger { background: #fee2e2; color: #991b1b; }
+  .ea-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+</style>
+
+<button type="button" id="eltorkyAdminBtn" onclick="eaOpenAuth()">أدمن</button>
+
+<div id="eltorkyModalBackdrop">
+  <div id="eltorkyModal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:15px;">لوحة تحكم الأدمن - صيدلية د. محمد فتحي رضوان</strong>
+      <button type="button" class="ea-btn ea-light" onclick="eaCloseAll()">إغلاق</button>
+    </div>
+
+    <div id="eaAuthBox">
+      <div class="ea-row">
+        <label>أدخل كلمة المرور الخاصة بالأدمن</label>
+        <input type="password" id="eaPassInput" placeholder="كلمة المرور">
+      </div>
+      <div class="ea-actions">
+        <button type="button" class="ea-btn ea-primary" onclick="eaCheckPass()">دخول</button>
+      </div>
+      <p id="eaAuthMsg" style="color:#be185d;font-size:12px;margin-top:8px;"></p>
+    </div>
+
+    <div id="eaPanelBox" style="display:none;">
+      <div class="ea-row">
+        <label>تغيير شعار الصيدلية (صورة من الجهاز)</label>
+        <input type="file" id="eaLogoFile" accept="image/*" onchange="eaChangeLogo(this)">
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid #e2e8f0;">
+      <strong style="display:block;margin-bottom:8px;font-size:13px;">إضافة صنف جديد</strong>
+
+      <div class="ea-row">
+        <label>اسم المنتج</label>
+        <input type="text" id="eaProdName" placeholder="مثال: غسول يومي للبشرة">
+      </div>
+      <div class="ea-row">
+        <label>القسم</label>
+        <select id="eaProdCat">
+          <option value="skin">العناية بالبشرة</option>
+          <option value="hair">العناية بالشعر</option>
+          <option value="baby">العناية بالطفل</option>
+          <option value="body">العناية بالجسم</option>
+          <option value="medical">منتجات طبية وعناية</option>
+        </select>
+      </div>
+      <div class="ea-row">
+        <label>الماركة</label>
+        <input type="text" id="eaProdBrand" placeholder="مثال: ELTORKY">
+      </div>
+      <div class="ea-row">
+        <label>السعر الحالي (ج.م)</label>
+        <input type="number" id="eaProdPrice" placeholder="120">
+      </div>
+      <div class="ea-row">
+        <label>السعر القديم (اختياري)</label>
+        <input type="number" id="eaProdOld" placeholder="180">
+      </div>
+      <div class="ea-row">
+        <label>نسبة الخصم (اختياري)</label>
+        <input type="text" id="eaProdDisc" placeholder="خصم 33%">
+      </div>
+      <div class="ea-row">
+        <label>صورة المنتج (اختياري)</label>
+        <input type="file" id="eaProdImg" accept="image/*">
+      </div>
+
+      <div class="ea-actions">
+        <button type="button" class="ea-btn ea-primary" onclick="eaAddProduct()">إضافة المنتج</button>
+        <button type="button" class="ea-btn ea-dark" onclick="eaExportJSON()">تصدير products.json</button>
+        <button type="button" class="ea-btn ea-light" onclick="eaLogout()">خروج من الأدمن</button>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid #e2e8f0;">
+      <strong style="display:block;margin-bottom:8px;font-size:13px;">المنتجات الحالية وتعديل الأسعار</strong>
+      <div id="eaProdList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const EA_KEY = "Eltorky";
+  const STORAGE_PRODS = "eltorky_pharmacy_products_v1";
+  const STORAGE_LOGO = "eltorky_pharmacy_logo_v1";
+
+  function applySavedLogo() {
+    const savedLogo = localStorage.getItem(STORAGE_LOGO);
+    if (!savedLogo) return;
+    const imgs = document.querySelectorAll("img");
+    imgs.forEach(img => {
+      if ((img.getAttribute("src") || "").includes("logo")) {
+        img.src = savedLogo;
+      }
+    });
+  }
+
+  function loadCustomProducts() {
+    try {
+      const raw = localStorage.getItem(STORAGE_PRODS);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length && typeof products !== "undefined") {
+        products.length = 0;
+        parsed.forEach(p => products.push(p));
+        if (typeof renderProducts === "function") renderProducts();
+      }
+    } catch (e) {}
+  }
+
+  function saveProductsState() {
+    if (typeof products !== "undefined") {
+      localStorage.setItem(STORAGE_PRODS, JSON.stringify(products));
+    }
+    if (typeof renderProducts === "function") renderProducts();
+    renderAdminList();
+  }
+
+  window.eaOpenAuth = function() {
+    document.getElementById("eltorkyModalBackdrop").style.display = "flex";
+    const unlocked = sessionStorage.getItem("eltorky_admin_auth") === "1";
+    document.getElementById("eaAuthBox").style.display = unlocked ? "none" : "block";
+    document.getElementById("eaPanelBox").style.display = unlocked ? "block" : "none";
+    document.getElementById("eaAuthMsg").textContent = "";
+    if (unlocked) renderAdminList();
+  };
+
+  window.eaCloseAll = function() {
+    document.getElementById("eltorkyModalBackdrop").style.display = "none";
+  };
+
+  window.eaCheckPass = function() {
+    const val = document.getElementById("eaPassInput").value;
+    if (val === EA_KEY) {
+      sessionStorage.setItem("eltorky_admin_auth", "1");
+      document.getElementById("eaPassInput").value = "";
+      document.getElementById("eaAuthBox").style.display = "none";
+      document.getElementById("eaPanelBox").style.display = "block";
+      renderAdminList();
+    } else {
+      document.getElementById("eaAuthMsg").textContent = "كلمة المرور غير صحيحة.";
+    }
+  };
+
+  window.eaLogout = function() {
+    sessionStorage.removeItem("eltorky_admin_auth");
+    eaCloseAll();
+  };
+
+  window.eaChangeLogo = function(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      localStorage.setItem(STORAGE_LOGO, e.target.result);
+      applySavedLogo();
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.eaAddProduct = function() {
+    if (typeof products === "undefined") return;
+    const name = document.getElementById("eaProdName").value.trim();
+    const cat = document.getElementById("eaProdCat").value;
+    const brand = (document.getElementById("eaProdBrand").value.trim() || "ELTORKY");
+    const price = Number(document.getElementById("eaProdPrice").value);
+    const oldVal = document.getElementById("eaProdOld").value;
+    const oldPrice = oldVal ? Number(oldVal) : null;
+    const disc = document.getElementById("eaProdDisc").value.trim() || "";
+    const fileInput = document.getElementById("eaProdImg");
+    const file = fileInput.files && fileInput.files[0];
+
+    if (!name || !price) return;
+
+    const nextId = products.reduce((m, item) => Math.max(m, Number(item.id || 0)), 0) + 1;
+
+    const pushItem = function(imgData) {
+      const newObj = {
+        id: nextId,
+        cat: cat,
+        brand: brand,
+        name: name,
+        price: price,
+        old: oldPrice,
+        disc: disc,
+        icon: imgData ? "" : "✨",
+        image: imgData || ""
+      };
+      products.push(newObj);
+      saveProductsState();
+      document.getElementById("eaProdName").value = "";
+      document.getElementById("eaProdPrice").value = "";
+      document.getElementById("eaProdOld").value = "";
+      document.getElementById("eaProdDisc").value = "";
+      fileInput.value = "";
+    };
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(ev) { pushItem(ev.target.result); };
+      reader.readAsDataURL(file);
+    } else {
+      pushItem("");
+    }
+  };
+
+  window.eaUpdatePrice = function(id) {
+    if (typeof products === "undefined") return;
+    const inp = document.getElementById("eaPrice_" + id);
+    if (!inp) return;
+    const val = Number(inp.value);
+    const prod = products.find(p => String(p.id) === String(id));
+    if (prod && val > 0) {
+      prod.price = val;
+      saveProductsState();
+    }
+  };
+
+  window.eaDeleteProd = function(id) {
+    if (typeof products === "undefined") return;
+    const idx = products.findIndex(p => String(p.id) === String(id));
+    if (idx !== -1) {
+      products.splice(idx, 1);
+      saveProductsState();
+    }
+  };
+
+  window.eaExportJSON = function() {
+    if (typeof products === "undefined") return;
+    const blob = new Blob([JSON.stringify(products, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "products.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  function renderAdminList() {
+    const box = document.getElementById("eaProdList");
+    if (!box || typeof products === "undefined") return;
+    box.innerHTML = products.map(p => `
+      <div class="ea-item">
+        <div style="flex:1;">
+          <div><strong>${p.name || ""}</strong> (${p.brand || ""})</div>
+          <div style="margin-top:4px;display:flex;gap:6px;align-items:center;">
+            <input type="number" id="eaPrice_${p.id}" value="${p.price || 0}" style="width:85px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;">
+            <button type="button" class="ea-btn ea-light" onclick="eaUpdatePrice('${p.id}')">حفظ السعر</button>
+          </div>
+        </div>
+        <button type="button" class="ea-btn ea-danger" onclick="eaDeleteProd('${p.id}')">حذف</button>
+      </div>
+    `).join("");
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    applySavedLogo();
+    loadCustomProducts();
+  });
+})();
+</script>
+
 </body>
 </html>
