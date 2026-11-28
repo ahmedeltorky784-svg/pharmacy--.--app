@@ -1,11 +1,12 @@
 {
   "name": "صيدلية د. محمد فتحي رضوان",
-  "short_name": "الصيدلية",
-  "start_url": "./index.html",
+  "short_name": "صيدلية رضوان",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#be185d",
-  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
   "icons": [
     {
       "src": "./logo.png",
